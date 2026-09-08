@@ -46,10 +46,6 @@ vim.diagnostic.config({
     underline = true,
     -- Not sure if I prefer this being false or true
     virtual_text = true,
-    --virtual_lines = {
-    --    enabled = false,
-    --    current_line = false,
-    --},
     float = {
         show_header = true,
         source = 'if_many',

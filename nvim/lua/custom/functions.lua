@@ -30,20 +30,7 @@ function M.find_project_root()
         "Dockerfile",
     }
 
-    local Path = require("plenary.path")
-    local path = Path:new(vim.fn.expand("%:p:h"))
-
-    while path and path.filename ~= "/" do
-        for _, marker in ipairs(markers) do
-            local marker_path = path:joinpath(marker)
-            if marker_path:exists() then
-                return path.filename
-            end
-        end
-        path = path:parent() -- Move up one directory
-    end
-
-    return vim.fn.getcwd()
+    return vim.fs.root(0, markers) or vim.fn.getcwd()
 end
 
 function M.get_relative_path()
