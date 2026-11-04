@@ -1,9 +1,4 @@
--- Defined in init.lua
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-capabilities.textDocument.semanticTokens.multilineTokenSupport = true
-
 vim.lsp.config("*", {
-    capabilities = capabilities,
     root_markers = { ".git" },
 })
 
@@ -29,11 +24,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
                 func,
                 { buffer = event.buf, desc = "LSP: " .. desc }
             )
-        end
-
-        local client = vim.lsp.get_client_by_id(event.data.client_id)
-        if client and client.server_capabilities.semanticTokensProvider then
-            client.server_capabilities.semanticTokensProvider = nil
         end
 
         -- Use internal formatting for bindings like gq.
