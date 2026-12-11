@@ -1,113 +1,80 @@
 local M = {}
 
--- Path to the colorschemes directory
 local colorscheme_dir = vim.fn.expand("~/.config/nvim/colorschemes/")
--- Path to kitty config
 local kitty_path = vim.fn.expand("~/.config/kitty/current-theme.conf")
-
--- Path to last set colorscheme
 local colorscheme_save_path = vim.fn.expand("~/.config/.base16_theme")
 
 -- Used when no colorscheme has been chosen on this machine yet.
 local default_colorscheme = "everforest-hardest"
 
--- Get list of colorscheme files
+-- Base16 key for each of the 16 ANSI colours (index 1 here is ANSI colour 0).
+-- Shared by kitty and nvim's :terminal so the two always agree.
+local ansi = {
+    "base00", "base08", "base0B", "base0A", "base0D", "base0E", "base0C", "base05", -- normal
+    "base03", "base09", "base01", "base02", "base04", "base06", "base0F", "base07", -- bright
+}
+
+-- Non-ANSI kitty colours.
+local kitty_special = {
+    { "background",           "base00" },
+    { "foreground",           "base05" },
+    { "selection_background", "base05" },
+    { "selection_foreground", "base00" },
+    { "url_color",            "base04" },
+    { "cursor",               "base05" },
+    { "cursor_text_color",    "base00" },
+}
+
+-- List the available colorscheme names (files in colorscheme_dir).
 function M.get_colorschemes()
-    local handle = vim.uv.fs_scandir(colorscheme_dir)
-    local colorschemes = {}
-    if not handle then
-        vim.notify("Error: Could not scan colorschemes directory.", vim.log.levels.ERROR)
-        return colorschemes
-    end
-
-    while true do
-        local name, _ = vim.uv.fs_scandir_next(handle)
-        if not name then
-            break
-        end
-        if name:match("%.lua$") then
-            local colourscheme_name = name:gsub("%.lua$", "")
-            table.insert(colorschemes, colourscheme_name)
+    local names = {}
+    for name, type in vim.fs.dir(colorscheme_dir) do
+        if type == "file" and name:match("%.lua$") then
+            table.insert(names, (name:gsub("%.lua$", "")))
         end
     end
-    return colorschemes
+    table.sort(names)
+    return names
 end
 
--- Write selected colorscheme to a file for persistence
-local function save_colorscheme(name)
-    local file = io.open(colorscheme_save_path, "w")
-    if file then
-        file:write(name)
-        file:close()
-    else
-        vim.notify("Failed to save colorscheme", vim.log.levels.ERROR)
-    end
-end
-
--- Read last used colorscheme from file
-local function get_active_colorscheme_name()
+local function read_saved_name()
     local file = io.open(colorscheme_save_path, "r")
-    if file then
-        local name = file:read("*l")
-        file:close()
-        if name and name ~= "" then
-            return name
-        end
+    if not file then
+        return default_colorscheme
     end
-    return default_colorscheme
+    local name = file:read("*l")
+    file:close()
+    return (name and name ~= "") and name or default_colorscheme
 end
 
--- This function is called at the end of the file to set the theme on startup
-local function apply_last_saved_colorscheme()
-    local name = get_active_colorscheme_name()
-    if name then -- name will be nil if not found or empty, so this check is sufficient
-        M.set_colorscheme(name)
+local function save_name(name)
+    local file = io.open(colorscheme_save_path, "w")
+    if not file then
+        vim.notify("Failed to save colorscheme", vim.log.levels.ERROR)
+        return
     end
+    file:write(name)
+    file:close()
 end
 
 local function load_colorscheme(name)
-    local path = colorscheme_dir .. name .. ".lua"
-    local success, colors = pcall(dofile, path)
-    if not success then
-        vim.notify("Error: Failed to load colorscheme '" .. name .. "'.", vim.log.levels.ERROR)
-        vim.notify("Lua require error: " .. tostring(colors), vim.log.levels.ERROR)
+    local ok, colors = pcall(dofile, colorscheme_dir .. name .. ".lua")
+    if not ok then
+        vim.notify("Failed to load colorscheme '" .. name .. "': " .. tostring(colors), vim.log.levels.ERROR)
         return nil
     end
-
     if type(colors) ~= "table" then
-        vim.notify("Error: Colorscheme '" .. name .. "' did not return a valid table.", vim.log.levels.ERROR)
+        vim.notify("Colorscheme '" .. name .. "' did not return a table.", vim.log.levels.ERROR)
         return nil
     end
-
     return colors
 end
 
+-- The colour table currently in use (loaded once at startup).
 function M.get_active_color_table()
-    -- Returns the underlying color table currently active (without re-applying the theme)
-    local name = get_active_colorscheme_name()
-    if name then
-        return load_colorscheme(name)
-    else
-        return {}
-    end
+    return M.current_colors or load_colorscheme(read_saved_name()) or {}
 end
 
-local function expose_base16_globals(colors)
-    -- Writes the colorscheme to vim.g in order to make it available to other modules.
-    -- Specifically, lualine uses these colors for theming
-    for i = 0, 15 do
-        local hex_key = string.format("base%02X", i)       -- e.g., "base00", "base01"
-        local gui_key = string.format("base16_gui%02X", i) -- e.g., "base16_gui00", "base16_gui01"
-
-        if colors[hex_key] then
-            vim.g[gui_key] = colors[hex_key]
-        else
-            vim.notify("Missing color key: " .. hex_key, vim.log.levels.ERROR)
-        end
-    end
-end
-
--- Apply colorscheme to Neovim
 local function apply_nvim_colorscheme(colors)
     local hi = setmetatable({}, {
         __newindex = function(_, hlgroup, args)
@@ -115,28 +82,15 @@ local function apply_nvim_colorscheme(colors)
                 vim.api.nvim_set_hl(0, hlgroup, { link = args })
                 return
             end
-            local val = {}
-            if args.guifg then
-                val.fg = args.guifg
-            end
-            if args.guibg then
-                val.bg = args.guibg
-            end
-            if args.guisp then
-                val.sp = args.guisp
-            end
-            if args.gui then
-                for attr in args.gui:gmatch("[^,]+") do
-                    if attr ~= "none" then
-                        val[attr] = true
-                    end
+            local val = { fg = args.guifg, bg = args.guibg, sp = args.guisp }
+            for attr in (args.gui or ""):gmatch("[^,]+") do
+                if attr ~= "none" then
+                    val[attr] = true
                 end
             end
             vim.api.nvim_set_hl(0, hlgroup, val)
         end,
     })
-
-    M.current_colors = colors
 
     -- Standard Highlight Groups
     hi.Normal      = { guifg = colors.base05, guibg = colors.base00 }
@@ -210,128 +164,71 @@ local function apply_nvim_colorscheme(colors)
     -- Telescope Groups
     hi.TelescopePromptPrefix = { guifg = colors.base0D }
 
-    -- Terminal Colors
+    -- nvim :terminal colours
+    for i, key in ipairs(ansi) do
+        vim.g["terminal_color_" .. (i - 1)] = colors[key]
+    end
+
+    -- Expose base16 globals (lualine's base16 theme reads these)
     for i = 0, 15 do
-        vim.g["terminal_color_" .. i] = colors["base" .. string.format("%X", i)]
+        local key = string.format("base%02X", i)
+        if not colors[key] then
+            vim.notify("Missing color key: " .. key, vim.log.levels.ERROR)
+        end
+        vim.g[string.format("base16_gui%02X", i)] = colors[key]
     end
 end
 
--- Write Kitty config file
 local function write_kitty_config(colors, name)
-    local kitty_template = ""
-        .. "# Base16 "
-        .. name
-        .. " - kitty color config\n"
-        .. "background "
-        .. colors.base00
-        .. "\n"
-        .. "foreground "
-        .. colors.base05
-        .. "\n"
-        .. "selection_background "
-        .. colors.base05
-        .. "\n"
-        .. "selection_foreground "
-        .. colors.base00
-        .. "\n"
-        .. "url_color "
-        .. colors.base04
-        .. "\n"
-        .. "cursor "
-        .. colors.base05
-        .. "\n"
-        .. "cursor_text_color "
-        .. colors.base00
-        .. "\n"
-        .. "# normal\n"
-        .. "color0 "
-        .. colors.base00
-        .. "\n"
-        .. "color1 "
-        .. colors.base08
-        .. "\n"
-        .. "color2 "
-        .. colors.base0B
-        .. "\n"
-        .. "color3 "
-        .. colors.base0A
-        .. "\n"
-        .. "color4 "
-        .. colors.base0D
-        .. "\n"
-        .. "color5 "
-        .. colors.base0E
-        .. "\n"
-        .. "color6 "
-        .. colors.base0C
-        .. "\n"
-        .. "color7 "
-        .. colors.base05
-        .. "\n"
-        .. "# bright\n"
-        .. "color8 "
-        .. colors.base03
-        .. "\n"
-        .. "color9 "
-        .. colors.base09
-        .. "\n"
-        .. "color10 "
-        .. colors.base01
-        .. "\n"
-        .. "color11 "
-        .. colors.base02
-        .. "\n"
-        .. "color12 "
-        .. colors.base04
-        .. "\n"
-        .. "color13 "
-        .. colors.base06
-        .. "\n"
-        .. "color14 "
-        .. colors.base0F
-        .. "\n"
-        .. "color15 "
-        .. colors.base07
-        .. "\n"
+    local lines = { "# Base16 " .. name .. " - kitty color config" }
+    for _, pair in ipairs(kitty_special) do
+        table.insert(lines, pair[1] .. " " .. colors[pair[2]])
+    end
+    for i, key in ipairs(ansi) do
+        if i == 1 then table.insert(lines, "# normal") end
+        if i == 9 then table.insert(lines, "# bright") end
+        table.insert(lines, "color" .. (i - 1) .. " " .. colors[key])
+    end
 
     local file = io.open(kitty_path, "w")
-    if file then
-        file:write(kitty_template)
-        file:close()
-    else
+    if not file then
         vim.notify("Failed to write Kitty config", vim.log.levels.ERROR)
-    end
-end
-
--- Main function to apply a colorscheme
-function M.set_colorscheme(name)
-    local colors = load_colorscheme(name)
-    if not colors then
-        vim.notify("Failed to load colorscheme: " .. name, vim.log.levels.ERROR)
         return
     end
+    file:write(table.concat(lines, "\n") .. "\n")
+    file:close()
+end
 
+-- Apply a colorscheme to nvim only: highlights, :terminal colours and globals.
+local function apply(name)
+    local colors = load_colorscheme(name)
+    if not colors then
+        return nil
+    end
+    M.current_colors = colors
     apply_nvim_colorscheme(colors)
-    expose_base16_globals(colors)
+    vim.g.colors_name = colors.colors_name or name
+    vim.api.nvim_exec_autocmds("ColorScheme", { pattern = vim.g.colors_name })
+    return colors
+end
+
+-- Switch colorscheme everywhere: nvim, kitty (file + live windows), and persist it.
+function M.set_colorscheme(name)
+    local colors = apply(name)
+    if not colors then
+        return
+    end
     write_kitty_config(colors, name)
-    save_colorscheme(name)
+    save_name(name)
+    vim.system({ "kitten", "@", "set-colors", "--all", "-c", kitty_path })
 
-    vim.uv.spawn("kitten", {
-        args = {
-            "@",
-            "set-colors",
-            "--all",
-            "-c",
-            kitty_path,
-        },
-    }, nil)
-
-    -- Reload lualine if already loaded to referesh colourscheme
-    if package.loaded["lazy"] and package.loaded['lualine'] then
+    -- Reload lualine if already loaded to refresh colourscheme
+    if package.loaded["lazy"] and package.loaded["lualine"] then
         require("lazy.core.loader").reload("lualine.nvim")
     end
 end
 
-apply_last_saved_colorscheme()
+-- On startup only nvim needs theming; kitty already has the saved theme.
+apply(read_saved_name())
 
 return M
