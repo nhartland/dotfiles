@@ -7,7 +7,8 @@ cask 'flux-app'
 cask 'steam'
 cask 'spotify'
 # LÖVE: brew cask disabled 2026-09-01 (fails Gatekeeper). Install manually:
-#   download from love2d.org, open once via right-click → Open, then
+#   download from love2d.org, then
+#   xattr -dr com.apple.quarantine /Applications/love.app
 #   ln -s /Applications/love.app/Contents/MacOS/love /opt/homebrew/bin/love
 cask 'vlc'
 cask 'kitty'
