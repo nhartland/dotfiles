@@ -31,7 +31,7 @@ o.timeoutlen = 300
 --  See `:help 'list'`
 --  and `:help 'listchars'`
 o.list = true
-o.listchars = { tab = "» ", trail = "·", nbsp = "␣", leadmultispace = "   │" }
+vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣", leadmultispace = "   │" }
 
 -- Search and other options
 o.incsearch = true
@@ -55,11 +55,11 @@ vim.diagnostic.config({
 
 
 o.backup = true
-o.backupdir = { "~/.vim-tmp", "~/.tmp", "~/tmp", "/var/tmp", "/tmp" }
-o.backupskip = { "/tmp/*", "/private/tmp/*" }
+vim.opt.backupdir = { "~/.vim-tmp", "~/.tmp", "~/tmp", "/var/tmp", "/tmp" }
+vim.opt.backupskip = { "/tmp/*", "/private/tmp/*" }
 o.swapfile = true
-o.directory = { "~/.vim-swap//", "/tmp//" }
+vim.opt.directory = { "~/.vim-swap//", "/tmp//" }
 
-o.completeopt = { "menuone", "noinsert", "noselect", "popup" }
-o.wildmode = { "list:longest", "full" }
+vim.opt.completeopt = { "menuone", "noinsert", "noselect", "popup" }
+vim.opt.wildmode = { "list:longest", "full" }
 o.wildmenu = true

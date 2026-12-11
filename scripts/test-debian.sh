@@ -34,9 +34,10 @@ zsh -ic true >/dev/null 2>&1                        # antidote clone
 check "zshrc is a symlink"  "$([ -L ~/.zshrc ] && echo yes)"  "yes"
 check "bashrc is a symlink" "$([ -L ~/.bashrc ] && echo yes)" "yes"
 
-# shells start without errors (pty, so zle is available)
+# shells start without errors (pty, so zle is available). script(1) forwards
+# EOF from /dev/null and the pty sometimes echoes it as a lone ^D: ignore that.
 check "zsh starts silently" \
-  "$(script -qec 'zsh -ic true' /dev/null </dev/null 2>&1 | tr -d '\r' | grep -v '^$' || true)" ""
+  "$(script -qec 'zsh -ic true' /dev/null </dev/null 2>&1 | tr -d '\r' | grep -v '^$' | grep -vxF '^D' || true)" ""
 check "bash starts silently" \
   "$(bash -lic true 2>&1 | grep -v 'job control\|process group' || true)" ""
 
