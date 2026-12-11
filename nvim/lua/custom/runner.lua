@@ -64,16 +64,4 @@ M.register({
     end,
 })
 
-M.register({
-    name = "Poetry",
-    pattern = "*.py",
-    detect = function()
-        return vim.fn.findfile("pyproject.toml", ".;") ~= ""
-    end,
-    cmd = function()
-        return "poetry run python " .. vim.fn.shellescape(vim.fn.expand("%:."))
-    end,
-    startinsert = true,
-})
-
 return M
