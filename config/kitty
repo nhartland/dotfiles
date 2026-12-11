@@ -29,15 +29,8 @@ box_drawing_scale 0.001, 1, 1.5, 2
 # Be aware that using a value less than 1.0 is a (possibly significant) performance hit.
 background_opacity 1.0
 
-# The foreground for selections
-# selection_foreground #000000
-
-# The background for selections
-# selection_background #FFFACD
-
 # The color and style for highlighting URLs on mouse-over. url_style can be one of:
 # none, single, double, curly
-# url_color #0087BD
 url_style curly
 
 # The cursor shape can be one of (block, beam, underline)
@@ -126,7 +119,6 @@ visual_bell_duration 0.01
 enable_audio_bell no
 
 # The modifier keys to press when clicking with the mouse on URLs to open the URL
-open_url_modifiers super 
 
 # The program with which to open URLs that are clicked on. The special value "default" means to
 # use the operating system's default URL handler.
@@ -134,7 +126,6 @@ open_url_with default
 
 # The modifiers to use rectangular selection (i.e. to select text in a
 # rectangular block with the mouse)
-rectangle_select_modifiers ctrl+alt
 
 
 # Allow other programs to control kitty. If you turn this on other programs can
@@ -161,12 +152,6 @@ window_margin_width 15
 # The window padding (in pts) (blank area between the text and the window border)
 window_padding_width 0
 
-# The color for the border of the active window
-# active_border_color #00ff00
-
-# The color for the border of inactive windows
-# inactive_border_color #cccccc
-
 # Fade the text in inactive windows by the specified amount (a number between
 # zero and one, with 0 being fully faded).
 inactive_text_alpha 1.0
@@ -178,43 +163,9 @@ tab_bar_edge bottom
 tab_separator " ┇"
 
 # Tab bar colors and styles
-# active_tab_foreground #000
-# active_tab_background #eee
 active_tab_font_style bold-italic
-# inactive_tab_foreground #444
-# inactive_tab_background #999
 inactive_tab_font_style normal
 
-
-# The 16 terminal colors. There are 8 basic colors, each color has a dull and
-# bright version.
-
-# Colours from glacier 
-# https://github.com/NSBrianWard/Glacier-Remixes/blob/master/terminal/color_term(linux).sh
-
-# Special colours
-# cursor           #cccccc
-# foreground       #dddddd
-# background       #000000
-
-# Normal colours
-# color1 #D7503C
-# color2 #52EAA9
-# color3 #FFB454
-# color4 #266B85
-# color5 #CB253D
-# color6 #8996A8
-# color7 #FEFEFE
-
-# Bright colours
-# color8 #23323F
-# color9 #F05E33
-# color10 #76FFCD
-# color11 #FFE792
-# color12 #3CADD7
-# color13 #D73C4D
-# color14 #AFC4DB
-# color15 #FFFFFF
 
 # Key mapping
 # For a list of key names, see: http://www.glfw.org/docs/latest/group__keys.html
@@ -255,7 +206,6 @@ map ctrl+shift+h         show_scrollback
 # Window management
 map super+n             new_os_window_with_cwd
 map super+w             close_window
-map ctrl+shift+q        close_window
 map ctrl+shift+enter    new_window
 map ctrl+shift+]        next_window
 map ctrl+shift+[        previous_window
@@ -317,7 +267,6 @@ map super+minus         decrease_font_size
 map super+f             toggle_fullscreen
 map ctrl+shift+u        input_unicode_character
 map ctrl+shift+f2       edit_config_file
-#map ctrl+shift+backspace restore_font_size
 # Open a currently visible URL using the keyboard. The program used ot open the URL is specified in open_url_with.
 # You can customize how the URLs are detected and opened by specifying command line options to
 # url_hints. For example:
@@ -365,12 +314,6 @@ map ctrl+shift+e        run_simple_kitten text url_hints
 # browser can read the contents of the clipboard.
 copy_on_select no
 
-# Change the color of the kitty window's titlebar on macOS. A value of "system"
-# means to use the default system color, a value of "background" means to use
-# the default background color and finally you can use an arbitrary color, such
-# as #12af59 or "red".
-# macos_titlebar_color system
-
 # Hide the kitty window's title bar on macOS.
 hide_window_decorations true
 
@@ -382,7 +325,6 @@ macos_option_as_alt no
 
 # The number is a percentage of maximum volume.
 # See man XBell for details.
-x11_bell_volume 80
 
 
 # BEGIN_KITTY_FONTS
