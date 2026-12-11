@@ -5,6 +5,7 @@
 	excludesfile = ~/.gitignore
 [diff]
     tool = kitty
+    algorithm = histogram
     guitool = kitty.gui
 [difftool]
     prompt = false
@@ -17,6 +18,16 @@
 	helper = gcloud.sh
 [pull]
 	rebase = false
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[merge]
+	conflictstyle = zdiff3
+[rerere]
+	enabled = true
+[init]
+	defaultBranch = main
 [filter "lfs"]
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f

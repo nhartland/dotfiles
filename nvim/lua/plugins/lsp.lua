@@ -7,6 +7,7 @@ return {
         config = function()
             -- Ensure the servers and tools above are installed
             local ensure_installed = {
+                "ty",
                 "basedpyright",
                 "lua-language-server",
                 "bash-language-server",
