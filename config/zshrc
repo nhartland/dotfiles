@@ -34,7 +34,7 @@ source ~/.shellrc
 # PATH: after ~/.shellrc (and ~/.common_profile) so these keep priority over
 # Homebrew; deduplicated so nested shells don't keep growing it.
 typeset -U path
-path=("$HOME/.local/bin" "$HOME/.cargo/bin" $path)
+path=("$HOME/.local/bin" $path)
 
 alias jp="poetry -P ~/.jupyter-hub run jupyter lab"
 alias vim="nvim"
