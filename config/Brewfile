@@ -32,7 +32,6 @@ brew 'tree-sitter-cli'
 
 # shell
 brew 'zsh'
-brew 'zsh-completions'
 brew 'zoxide'
 brew 'fzf'
 
@@ -61,6 +60,3 @@ brew 'wget'
 
 # js/npm
 brew 'node'
-
-# k8s
-brew 'kubectl'
