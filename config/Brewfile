@@ -12,10 +12,6 @@ cask 'kitty'
 cask 'google-cloud-sdk'
 cask 'monitorcontrol'
 
-# ai
-brew 'aider'
-brew 'aichat'
-
 # Containers
 brew 'docker'
 brew 'colima'
@@ -59,7 +55,6 @@ brew 'luarocks'
 # utils
 brew 'zip'
 brew 'eza'
-brew 'htop'
 brew 'pandoc'
 brew 'cloc'
 brew 'wget'
@@ -69,7 +64,3 @@ brew 'node'
 
 # k8s
 brew 'kubectl'
-
-# auth
-brew 'gpg'
-brew 'pinentry-mac'
