@@ -20,11 +20,12 @@ $SUDO apt-get install -y --no-install-recommends \
 # eza is not packaged before trixie; config/zshrc skips the alias without it.
 $SUDO apt-get install -y --no-install-recommends eza 2>/dev/null || true
 
-# This config needs nvim >= 0.11 (vim.lsp.config, nvim/lsp/); no Debian release
-# ships that yet, so take it from upstream unless a new enough one is present.
-if ! nvim --version 2>/dev/null | head -1 | grep -qE 'v0\.(1[1-9]|[2-9][0-9])|v[1-9]'; then
+# This config needs nvim >= 0.11 (vim.lsp.config, nvim/lsp/) and is used day to
+# day on 0.13; no Debian release ships that, so take it from upstream unless a
+# new enough one is present.
+if ! nvim --version 2>/dev/null | head -1 | grep -qE 'v0\.(1[3-9]|[2-9][0-9])|v[1-9]'; then
   arch=$([ "$(uname -m)" = aarch64 ] && echo arm64 || echo x86_64)
-  curl -fsSL "https://github.com/neovim/neovim/releases/download/v0.11.2/nvim-linux-${arch}.tar.gz" \
+  curl -fsSL "https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-${arch}.tar.gz" \
     | $SUDO tar xz -C /opt
   $SUDO ln -sf "/opt/nvim-linux-${arch}/bin/nvim" /usr/local/bin/nvim
 fi
