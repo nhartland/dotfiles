@@ -9,8 +9,8 @@ return
             require("peek").setup(
                 { app = 'browser' }
             )
-            vim.api.nvim_create_user_command("PeekOpen", require("peek").open, {})
-            vim.api.nvim_create_user_command("PeekClose", require("peek").close, {})
+            vim.api.nvim_create_user_command("PeekOpen", require("peek").open)
+            vim.api.nvim_create_user_command("PeekClose", require("peek").close)
         end,
     },
     {
@@ -68,8 +68,8 @@ return
         lazy = true,
         cmd = { "Obsidian" },
         event = {
-            "BufReadPre ~/vault/**/*.md",
-            "BufNewFile ~/vault/**/*.md",
+            "BufReadPre " .. vim.fn.expand("~") .. "/vault/**/*.md",
+            "BufNewFile " .. vim.fn.expand("~") .. "/vault/**/*.md",
         },
         keys = {
             { "<leader>os", "<cmd>Obsidian search<cr>",    mode = "n", desc = "[O]bsidian [S]earch" },
@@ -117,7 +117,7 @@ return
 
             notes_subdir = "inbox",
             new_notes_location = "notes_subdir",
-            preferred_link_style = "markdown",
+            link = { style = "markdown" },
 
             templates = {
                 folder = "templates",

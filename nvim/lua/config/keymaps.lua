@@ -18,8 +18,5 @@ vim.keymap.set("n", "k", "gk", { noremap = true, silent = true })
 -- a prefix, so our `gr` (LSP references) waits for 'timeoutlen' before firing.
 -- We bind gr / gd / gt / <leader>rn / <leader>hi ourselves in config/lsp.lua.
 -- See :help lsp-defaults-disable
-for _, lhs in ipairs({ "gra", "gri", "grn", "grr", "grt", "grx" }) do
-    for _, mode in ipairs({ "n", "x", "v" }) do
-        pcall(vim.keymap.del, mode, lhs)
-    end
-end
+pcall(vim.keymap.del, "n", { "gra", "gri", "grn", "grr", "grt", "grx" })
+pcall(vim.keymap.del, "x", "gra")

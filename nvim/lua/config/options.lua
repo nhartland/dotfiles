@@ -1,6 +1,6 @@
 -- lua/options.lua
 
-local o = vim.opt
+local o = vim.o
 
 -- General Neovim options
 o.number = true
@@ -13,8 +13,8 @@ o.expandtab = true
 o.winborder = 'none'
 
 -- Open splits to the right and below by default
-vim.o.splitright = true
-vim.o.splitbelow = true
+o.splitright = true
+o.splitbelow = true
 
 -- help conceallevel
 -- Sets concealed text to single character
@@ -34,7 +34,7 @@ o.list = true
 o.listchars = { tab = "» ", trail = "·", nbsp = "␣", leadmultispace = "   │" }
 
 -- Add fzf to runtimepath
-o.runtimepath:append("/opt/homebrew/opt/fzf")
+vim.opt.runtimepath:append("/opt/homebrew/opt/fzf")
 
 -- Search and other options
 o.incsearch = true
@@ -61,8 +61,8 @@ o.backup = true
 o.backupdir = { "~/.vim-tmp", "~/.tmp", "~/tmp", "/var/tmp", "/tmp" }
 o.backupskip = { "/tmp/*", "/private/tmp/*" }
 o.swapfile = true
-o.directory = { vim.fn.expand("~/.vim-swap//"), "/tmp//" }
+o.directory = { "~/.vim-swap//", "/tmp//" }
 
-vim.o.completeopt = "menuone,noinsert,noselect,popup"
-vim.o.wildmode = "list:longest,full"
-vim.o.wildmenu = true
+o.completeopt = { "menuone", "noinsert", "noselect", "popup" }
+o.wildmode = { "list:longest", "full" }
+o.wildmenu = true
