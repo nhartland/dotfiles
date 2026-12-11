@@ -330,7 +330,6 @@ function M.set_colorscheme(name)
     if package.loaded["lazy"] and package.loaded['lualine'] then
         require("lazy.core.loader").reload("lualine.nvim")
     end
-    -- TODO: Call kitten to update live kitty colourschemes
 end
 
 apply_last_saved_colorscheme()

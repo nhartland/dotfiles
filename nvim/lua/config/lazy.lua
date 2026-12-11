@@ -26,8 +26,6 @@ require("lazy").setup({
     install = { colorscheme = { "habamax" } },
     -- disable automatic check for plugin updates
     checker = { enabled = false },
-    rocks = {
-        enabled = true,
-        hererocks = true
-    }
+    -- No plugin here needs luarocks
+    rocks = { enabled = false },
 })

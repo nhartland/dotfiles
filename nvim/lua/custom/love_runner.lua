@@ -6,7 +6,7 @@ end
 
 local function should_spawn()
     if not (love_term_bufnr and vim.api.nvim_buf_is_valid(love_term_bufnr)) then return true end
-    local ok, job_id = pcall(function() return vim.b.terminal_job_id end)
+    local ok, job_id = pcall(function() return vim.b[love_term_bufnr].terminal_job_id end)
     return not ok or not job_id or vim.fn.jobwait({ job_id }, 0)[1] ~= -1
 end
 
@@ -35,7 +35,7 @@ vim.api.nvim_create_autocmd("BufEnter", {
     callback = function()
         if not is_love_project() then return end
         vim.keymap.set("n", "<leader>b", function()
-            if should_spawn() then open_terminal() else vim.api.nvim_chan_send(vim.b.terminal_job_id, "love .\r") end
+            if should_spawn() then open_terminal() else vim.api.nvim_chan_send(vim.b[love_term_bufnr].terminal_job_id, "love .\r") end
         end, { buffer = 0, desc = "Run LOVE2D" })
     end,
 })

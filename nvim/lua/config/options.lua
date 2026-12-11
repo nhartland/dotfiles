@@ -33,9 +33,6 @@ o.timeoutlen = 300
 o.list = true
 o.listchars = { tab = "» ", trail = "·", nbsp = "␣", leadmultispace = "   │" }
 
--- Add fzf to runtimepath
-vim.opt.runtimepath:append("/opt/homebrew/opt/fzf")
-
 -- Search and other options
 o.incsearch = true
 o.ignorecase = true

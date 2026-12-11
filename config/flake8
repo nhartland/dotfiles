@@ -1,7 +1,0 @@
-[flake8]
-# E221: Whitespace before operator
-# E201: Whitespace after ( 
-# E226: Whitespace around arithmetic operator
-# E241: Whitespace after ','
-ignore = E221, E226, E241, E201
-max-line-length = 100

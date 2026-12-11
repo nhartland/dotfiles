@@ -3,8 +3,6 @@
 	email = nathan@pseudorandom.dev
 [core]
 	excludesfile = ~/.gitignore
-[push]
-	default = simple
 [diff]
     tool = kitty
     guitool = kitty.gui

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Set up a Debian box (or container) for these dotfiles — shell sessions only.
-# The yabai/skhd window-manager configs are macOS-only and are removed at the end.
+# The yabai/skhd window-manager configs are macOS-only and are not linked here.
 #
 # Works on bookworm (12) and trixie (13+).
 
@@ -36,9 +36,5 @@ if [ -e "$HOME/.bashrc" ] && [ ! -L "$HOME/.bashrc" ]; then
 fi
 
 "$DOTFILES/install"
-
-# macOS-only configs that dotbot links regardless of platform.
-rm -f "$HOME/.skhdrc" "$HOME/.yabairc" "$HOME/.Brewfile"
-rm -rf "$HOME/.config/yabai"
 
 echo "Done. Start a shell with: zsh -l"

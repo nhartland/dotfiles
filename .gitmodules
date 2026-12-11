@@ -8,6 +8,3 @@
 [submodule "zsh/antidote"]
 	path = zsh/antidote
 	url = https://github.com/mattmc3/antidote.git
-[submodule "nvim/lsp-addons/love2d"]
-	path = nvim/lsp-addons/love2d
-	url = https://github.com/LuaCATS/love2d.git

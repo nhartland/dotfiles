@@ -38,12 +38,10 @@ brew 'tree-sitter-cli'
 brew 'zsh'
 brew 'zsh-completions'
 brew 'zoxide'
-brew 'zsh-syntax-highlighting'
-brew 'pure'
 brew 'fzf'
 
 # wm
-tap 'koekeishiya/formulae'
+tap 'asmvik/formulae'
 brew 'yabai'
 brew 'skhd'
 
@@ -51,7 +49,6 @@ brew 'skhd'
 brew 'poetry'
 
 # search
-brew 'the_silver_searcher'
 brew 'ripgrep'
 
 # lua

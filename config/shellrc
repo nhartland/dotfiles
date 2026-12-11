@@ -1,5 +1,5 @@
 # Common shell
-EDITOR="vim"
+export EDITOR=nvim
 export KITTY_CONFIG_DIRECTORY="$HOME/.config/kitty/"
 export PATH="$HOME/.bin:$PATH"
 # Local rc
