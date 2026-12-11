@@ -2,7 +2,7 @@
 cmd - return : /Applications/Kitty.app/Contents/MacOS/kitty --single-instance -d ~
 
 # Restart yabai
-cmd - backspace: brew services restart yabai
+cmd - backspace: yabai --restart-service
 
 # focus window
 #alt - h : yabai -m window --focus west

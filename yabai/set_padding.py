@@ -1,42 +1,36 @@
 import json
 import subprocess
 
-# Query yabai for displays
-output = subprocess.run(
-    ["yabai", "-m", "query", "--displays"], capture_output=True, text=True
-)
-displays = json.loads(output.stdout.strip())
+KEYS = ("window_gap", "top_padding", "bottom_padding", "left_padding", "right_padding")
 
-# Query yabai for spaces
-output = subprocess.run(
-    ["yabai", "-m", "query", "--spaces"], capture_output=True, text=True
-)
-spaces = json.loads(output.stdout.strip())
 
-# Build commands for configuring each space based on its display
-commands = []
+def yabai(*args):
+    return subprocess.run(
+        ["yabai", "-m", *args], capture_output=True, text=True
+    ).stdout.strip()
+
+
+displays = json.loads(yabai("query", "--displays"))
+spaces = json.loads(yabai("query", "--spaces"))
+
 for display in displays:
-    width = display["frame"]["w"]
-
     # Set padding based on screen width
-    if width >= 1920:
-        padding, gap = "128", "128"
+    if display["frame"]["w"] >= 1920:
+        padding, gap = 128, 128
     else:
-        padding, gap = "20", "5"
+        padding, gap = 20, 5
+    wanted = {k: (gap if k == "window_gap" else padding) for k in KEYS}
 
-    # Apply settings to each space on this display
     for space in spaces:
-        if space["display"] == display["index"]:
-            commands.extend(
-                [
-                    f"yabai -m config --space {space['index']} window_gap {gap}",
-                    f"yabai -m config --space {space['index']} top_padding {padding}",
-                    f"yabai -m config --space {space['index']} bottom_padding {padding}",
-                    f"yabai -m config --space {space['index']} left_padding {padding}",
-                    f"yabai -m config --space {space['index']} right_padding {padding}",
-                ]
-            )
-
-# Execute all yabai commands
-if commands:
-    subprocess.run("; ".join(commands), shell=True)
+        if space["display"] != display["index"]:
+            continue
+        idx = str(space["index"])
+        # Only set values that differ: every config change triggers a relayout
+        for key, value in wanted.items():
+            current = yabai("config", "--space", idx, key)
+            try:
+                if int(float(current)) == value:
+                    continue
+            except ValueError:
+                pass
+            yabai("config", "--space", idx, key, str(value))
