@@ -9,7 +9,6 @@ cask 'spotify'
 cask 'love'
 cask 'vlc'
 cask 'kitty'
-cask 'google-cloud-sdk'
 cask 'monitorcontrol'
 
 # Containers

@@ -10,7 +10,6 @@
     ~/.config/nvim: nvim
     ~/.jupyter-hub: jupyter-hub
     ~/.config/antidote: zsh/antidote
-    ~/.bigqueryrc: config/bigqueryrc
     ~/.gitignore: config/gitignore
     ~/.gitconfig: config/gitconfig
     ~/.shellrc: config/shellrc
