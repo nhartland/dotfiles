@@ -49,6 +49,7 @@ brew 'skhd'
 brew 'poetry'
 
 # search
+brew 'the_silver_searcher'
 brew 'ripgrep'
 
 # lua
